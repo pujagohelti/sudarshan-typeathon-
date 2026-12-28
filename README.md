@@ -1,4 +1,3 @@
-
 # Sudarshan Typeathon
 
 **Organized by IT Club DNICA • 06–09 Jan 2027**

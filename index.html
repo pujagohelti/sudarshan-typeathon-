@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sudarshan Typeathon — a 5-minute ZType-inspired falling-words typing competition organized by IT Club DNICA (06–09 Jan 2027)." />
+  <title>Sudarshan Typeathon | IT Club DNICA</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0f19'/%3E%3Cpolygon points='16,5 25,25 16,20 7,25' fill='none' stroke='%2300f5ff' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='14' r='2.3' fill='%23f1f5f9'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Full-viewport dark space game canvas -->
+    <canvas id="game-canvas" aria-label="Sudarshan Typeathon game canvas"></canvas>
+
+    <!-- Brief red flash overlay for wrong keystrokes -->
+    <div id="error-flash" class="error-flash" aria-hidden="true"></div>
+
+    <!-- Bottom breach proximity warning glow -->
+    <div id="danger-vignette" class="danger-vignette" aria-hidden="true"></div>
+
+    <!-- Hidden touch keyboard input fallback -->
+    <input
+      id="mobile-input"
+      class="mobile-input"
+      type="text"
+      autocomplete="off"
+      autocorrect="off"
+      autocapitalize="none"
+      spellcheck="false"
+      aria-label="Typing input"
+    />
+
+    <!-- Top HUD Bar (shown during gameplay / pause / end freeze-frame) -->
+    <header id="hud-bar" class="hud-bar hidden" role="banner">
+      <div class="hud-group hud-left">
+        <div class="hud-identity">
+          <span id="hud-player" class="hud-player">Participant</span>
+          <span id="hud-mode" class="hud-mode">IT &amp; Coding</span>
+          <span id="hud-wave" class="hud-wave" title="Current intensity stage">M1</span>
+        </div>
+        <div id="hud-streak" class="hud-streak hidden" aria-live="polite">
+          ×<span id="hud-streak-val">0</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div id="hud-timer" class="hud-timer" aria-live="polite" aria-label="Time remaining">05:00</div>
+      </div>
+
+      <div class="hud-group hud-right">
+        <div class="hud-stat">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value hud-cyan">0</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">WPM</span>
+          <span id="hud-wpm" class="hud-value">0</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">ACC</span>
+          <span id="hud-accuracy" class="hud-value">100%</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">WORDS</span>
+          <span id="hud-words" class="hud-value hud-cyan">0</span>
+        </div>
+        <div class="hud-controls">
+          <button
+            id="hud-mute-btn"
+            class="icon-btn"
+            type="button"
+            aria-label="Toggle sound"
+            title="Mute / Unmute"
+          >
+            <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+          <button
+            id="hud-pause-btn"
+            class="icon-btn"
+            type="button"
+            aria-label="Pause match"
+            title="Pause (Esc)"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Touch-only quick tap button during gameplay -->
+    <button id="touch-keyboard-btn" class="touch-keyboard-btn hidden" type="button">
+      Tap to Type
+    </button>
+
+    <!-- Setup / Start Screen -->
+    <main id="start-screen" class="overlay-screen" role="main">
+      <button
+        id="start-mute-btn"
+        class="icon-btn floating-mute"
+        type="button"
+        aria-label="Toggle sound"
+        title="Mute / Unmute"
+      >
+        <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+
+      <section class="panel start-panel" aria-labelledby="event-title">
+        <header class="brand-header">
+          <h1 id="event-title" class="game-title">Sudarshan Typeathon</h1>
+          <p class="game-subtitle">Organized by IT Club DNICA • 06–09 Jan 2027</p>
+        </header>
+
+        <form id="setup-form" class="setup-form" novalidate>
+          <!-- Participant Name / Roll No. / ID (required) -->
+          <div class="field-group">
+            <label for="participant-id" class="field-label">PARTICIPANT NAME / ROLL NO. / ID <span class="req-mark">*</span></label>
+            <input
+              id="participant-id"
+              class="text-input"
+              type="text"
+              maxlength="48"
+              placeholder="e.g., Aarav Sharma / BCA-204"
+              autocomplete="off"
+              spellcheck="false"
+              required
+            />
+            <p id="participant-error" class="field-error hidden" role="alert">Please enter your Name, Roll No., or ID to start.</p>
+          </div>
+
+          <!-- Round Duration (Default 05:00 = 300s) -->
+          <div class="field-group">
+            <div class="field-label-row">
+              <label for="duration-select" class="field-label">ROUND DURATION</label>
+              <span id="timer-preview" class="timer-preview">05:00</span>
+            </div>
+            <div class="select-wrap">
+              <select id="duration-select" class="select-input" aria-label="Select round duration">
+                <option value="300" selected>05:00 — Official Match (300s)</option>
+                <option value="180">03:00 — Practice Round (180s)</option>
+                <option value="60">01:00 — Quick Practice (60s)</option>
+              </select>
+              <svg class="select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Difficulty / Word List Selector -->
+          <div class="field-group">
+            <span class="field-label">DIFFICULTY / WORD LIST</span>
+            <div class="mode-group" role="radiogroup" aria-label="Difficulty and word list">
+              <button
+                type="button"
+                class="mode-btn is-active"
+                role="radio"
+                aria-checked="true"
+                data-mode="coding"
+              >
+                <span class="mode-title">IT &amp; Coding</span>
+                <span class="mode-meta">Default · Tech terms</span>
+              </button>
+              <button
+                type="button"
+                class="mode-btn"
+                role="radio"
+                aria-checked="false"
+                data-mode="general"
+              >
+                <span class="mode-title">General English</span>
+                <span class="mode-meta">Fast everyday words</span>
+              </button>
+              <button
+                type="button"
+                class="mode-btn"
+                role="radio"
+                aria-checked="false"
+                data-mode="hardcore"
+              >
+                <span class="mode-title">Hardcore Mix</span>
+                <span class="mode-meta">Longer · Faster speed</span>
+              </button>
+            </div>
+          </div>
+
+          <button id="start-btn" class="primary-btn" type="submit">
+            START MATCH
+          </button>
+        </form>
+
+        <p class="controls-hint">
+          Type a word's first letter to lock on · Speed rises every minute · <kbd>Esc</kbd> to pause
+        </p>
+      </section>
+    </main>
+
+    <!-- Pause Overlay -->
+    <div id="pause-screen" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <section class="panel pause-panel">
+        <h2 id="pause-title" class="panel-heading">MATCH PAUSED</h2>
+        <p class="panel-sub">Countdown frozen. Resume whenever ready.</p>
+        <div class="pause-actions">
+          <button id="resume-btn" class="primary-btn" type="button">RESUME</button>
+          <button id="pause-restart-btn" class="secondary-btn" type="button">Restart Match</button>
+          <button id="pause-end-btn" class="ghost-btn" type="button">End &amp; View Result</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- End / Result Card -->
+    <div id="end-screen" class="overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="end-participant">
+      <section class="panel result-panel">
+        <div class="result-header">
+          <span id="end-status" class="result-status">COMPLETED</span>
+          <p class="result-event">Sudarshan Typeathon • IT Club DNICA</p>
+          <h2 id="end-participant" class="result-participant">Participant</h2>
+          <p id="end-mode-meta" class="result-meta">IT &amp; Coding · 05:00</p>
+        </div>
+
+        <div class="result-hero-metric">
+          <span class="hero-label">FINAL SCORE</span>
+          <span id="res-score" class="hero-score">0</span>
+        </div>
+
+        <div class="result-metrics-grid">
+          <div class="metric-cell">
+            <span class="metric-label">AVERAGE WPM</span>
+            <span id="res-wpm" class="metric-value metric-cyan">0</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">ACCURACY</span>
+            <span id="res-accuracy" class="metric-value">100.0%</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">WORDS DESTROYED</span>
+            <span id="res-words" class="metric-value metric-cyan">0</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-label">ERRORS</span>
+            <span id="res-errors" class="metric-value">0</span>
+          </div>
+          <div class="metric-cell metric-span-2">
+            <span class="metric-label">TIME SURVIVED / COMPLETED</span>
+            <span id="res-time" class="metric-value">05:00</span>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button id="copy-result-btn" class="primary-btn" type="button">Copy Result</button>
+          <button id="play-again-btn" class="secondary-btn" type="button">Play Again</button>
+          <button id="change-setup-btn" class="ghost-btn" type="button">Change Participant / Setup</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
