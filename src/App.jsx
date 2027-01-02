@@ -1057,6 +1057,10 @@ export default function App() {
                 START GAME
               </button>
             </form>
+
+            <footer className="creator-credit">
+              Developed and created by <span className="creator-name">The Gohel</span>
+            </footer>
           </section>
         </main>
       )}
@@ -1119,6 +1123,10 @@ export default function App() {
                 Change Settings
               </button>
             </div>
+
+            <footer className="creator-credit">
+              Developed and created by <span className="creator-name">The Gohel</span>
+            </footer>
           </section>
         </div>
       )}

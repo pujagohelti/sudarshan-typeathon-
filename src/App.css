@@ -480,6 +480,22 @@
   gap: 10px;
 }
 
+.creator-credit {
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.creator-name {
+  color: var(--cyan);
+  font-weight: 600;
+}
+
 .touch-btn {
   position: fixed;
   bottom: 18px;
