@@ -174,23 +174,58 @@
 
 .setup-panel {
   max-width: 480px;
-  padding: 36px 32px 30px;
+  padding: 28px 32px 24px;
 }
 
 .result-panel {
   max-width: 520px;
-  padding: 34px 32px 28px;
+  padding: 28px 32px 24px;
   text-align: center;
+}
+
+.brand-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.brand-logo {
+  width: 82px;
+  height: 82px;
+  border-radius: 18px;
+  object-fit: cover;
+  display: block;
+  filter: drop-shadow(0 0 18px rgba(0, 245, 255, 0.22));
+}
+
+.hud-logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+}
+
+.result-logo {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  object-fit: cover;
+  display: block;
+  margin-bottom: 4px;
+  filter: drop-shadow(0 0 12px rgba(0, 245, 255, 0.2));
 }
 
 .brand-title {
   text-align: center;
-  font-size: clamp(1.75rem, 4.8vw, 2.25rem);
+  font-size: clamp(1.65rem, 4.6vw, 2.15rem);
   font-weight: 700;
   letter-spacing: 0.04em;
   line-height: 1.15;
   color: var(--text);
-  margin-bottom: 28px;
 }
 
 .setup-form {

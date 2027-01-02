@@ -942,6 +942,7 @@ export default function App() {
       {phase !== 'setup' && (
         <header className="hud-bar" role="banner">
           <div className="hud-player-wrap">
+            <img src="./logo.png" alt="Sudarshan Typeathon logo" className="hud-logo" />
             <span className="hud-player-label">PLAYER</span>
             <span id="hud-player" className="hud-player-name">{configRef.current.playerName}</span>
           </div>
@@ -986,7 +987,10 @@ export default function App() {
       {phase === 'setup' && (
         <main className="overlay-screen" role="main">
           <section className="panel setup-panel" aria-labelledby="app-title">
-            <h1 id="app-title" className="brand-title">Sudarshan Typeathon</h1>
+            <div className="brand-header">
+              <img src="./logo.png" alt="Sudarshan Typeathon logo" className="brand-logo" />
+              <h1 id="app-title" className="brand-title">Sudarshan Typeathon</h1>
+            </div>
 
             <form className="setup-form" onSubmit={handleStartSubmit} noValidate>
               <div className="field-group">
@@ -1069,6 +1073,7 @@ export default function App() {
         <div className="overlay-screen" role="dialog" aria-modal="true" aria-labelledby="result-player">
           <section className="panel result-panel">
             <div className="result-header">
+              <img src="./logo.png" alt="Sudarshan Typeathon logo" className="result-logo" />
               <span className="result-brand">Sudarshan Typeathon</span>
               <h2 id="result-player" className="result-player">{result.playerName}</h2>
               <p className="result-meta">{result.difficultyLabel} · {result.durationLabel}</p>
